@@ -1,5 +1,5 @@
-import { PluginSettingTab, type Notice, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItems, redrawKeepFocus } from './license/github-obsidian';
+import { PluginSettingTab, type Notice, type SettingDefinitionItem, type Setting } from 'obsidian';
+import { sponsorsSettingItems, redrawKeepFocus, proNoticeKind, renderProValueCard } from './license/github-obsidian';
 import { helloSettingItems } from './hello/settings';
 import { PRO_LEADS, PRO_UI, isPro, proNotice } from './pro';
 import type TagPairingsPlugin from './main';
@@ -64,6 +64,7 @@ export class TagPairingsSettingTab extends PluginSettingTab {
 
 	productSettingDefinitions(): SettingDefinitionItem[] {
 		return [
+			{ name: 'Pro catalog value', visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'tag-pairings', surface: 'settings', detail: PRO_UI.proSummary }); } },
 			{
 				name: 'Show counts',
 				desc: 'Pro. Show the number of notes that hold both tags next to each suggested tag.',
