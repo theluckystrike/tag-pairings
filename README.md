@@ -105,17 +105,16 @@ Yes. On a list item line, Tab indents the item and adds no tag, until you move t
 
 While the box is open, Up and Down move the highlight, as in the link suggestion box. Press Escape first to move the cursor.
 
-### Does it suggest tags inside the tags property?
+## NoteMods Pro
 
-No. It works on lines of text in the note body. Tags that you write in the front matter still count for the suggestions.
+One sponsorship unlocks Pro in this plugin and across the full NoteMods collection. Lock in the $15 lifetime tier on [GitHub Sponsors](https://github.com/sponsors/theluckystrike) before December 31, when the lifetime price moves from $15 to $29.
 
-### Is the case of a tag kept?
+| Plan | Price | Included |
+| --- | --- | --- |
+| Free | $0 | Core features with no account required |
+| NoteMods Pro | $5 monthly or $15 lifetime through Dec 31 ($29 after) | All Pro features in this plugin and every NoteMods plugin |
 
-Obsidian treats `#Book` and `#book` as one tag. The plugin does the same, and it inserts the spelling that most of your notes use.
-
-### Does it use AI or send my tags anywhere?
-
-No. It counts tags on your device. The free features make no network requests.
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 
 ## Payment, account and network
 
