@@ -77,7 +77,7 @@ After a minor or major update, this plugin opens one What's new tab in the backg
 
 ## Pro
 
-To sign in and enable Pro:
+Follow these steps to sign in and enable Pro.
 
 1. Sponsor via [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=tag-pairings). A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply.
 2. In Obsidian, open the settings of Tag Pairings and select "Sign in with GitHub".
@@ -107,14 +107,15 @@ While the box is open, Up and Down move the highlight, as in the link suggestion
 
 ## NoteMods Pro
 
-One sponsorship activates Pro in this plugin and across every NoteMods plugin. After 150 licenses sold, the $15 founding tier is closed. The current lifetime price is $29 once on [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565), before the next tier moves to $49 and then $79.
+One sponsorship activates Pro in this plugin and across every NoteMods plugin. Sponsor [$29 once on GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565) (next tier $49, then $79) or [$9 a month on GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564).
 
 | Plan | Price | Included |
 | --- | --- | --- |
 | Free | $0 | Core features with no account required |
-| NoteMods Pro | $29 once (next tier $49, then $79) | All Pro features in this plugin and every NoteMods plugin |
+| NoteMods Pro | $29 once or $9 a month | All Pro features in this plugin and every NoteMods plugin |
 
-See the [NoteMods starter vault](https://notemods.com/starter-vault/) or [quick install guide](https://notemods.com/install-now/).
+See the [NoteMods tools](https://notemods.com/tools/), the [NoteMods starter vault](https://notemods.com/starter-vault/), or the [quick install guide](https://notemods.com/install-now/).
+
 ## Payment, account and network
 
 The core features are free. Pro features need a GitHub Sponsors sponsorship of theluckystrike: $9 a month or more, or $29 once. A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply. Your notes stay readable and editable with or without Pro.

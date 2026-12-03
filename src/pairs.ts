@@ -116,7 +116,8 @@ export function triggerOnLine(before: string): Trigger | null {
  * without a closing line, line 0 is a horizontal rule (as in Obsidian). getLine gives line i, or undefined past the end.
  */
 export function frontmatterEnd(getLine: (i: number) => string | undefined): number {
-	if (getLine(0)?.trimEnd() !== '---') return -1;
+	const first = getLine(0);
+	if (first === undefined || first.replace(/^\uFEFF/u, '').trimEnd() !== '---') return -1;
 	for (let i = 1; ; i++) {
 		const l = getLine(i);
 		if (l === undefined) return -1;
@@ -152,14 +153,16 @@ function count(line: string, mark: string): number {
  * or a "%%" comment block. getLine gives line i. fmEnd is the last front matter line (from the metadata cache), or -1.
  */
 export function inBlockContext(getLine: (i: number) => string, line: number, fmEnd: number): boolean {
-	if (fmEnd >= 0 && line <= fmEnd) return true;
+	if (!Number.isFinite(line) || line < 0) return false;
+	const safeFmEnd = Number.isFinite(fmEnd) ? Math.max(-1, Math.floor(fmEnd)) : -1;
+	if (safeFmEnd >= 0 && line <= safeFmEnd) return true;
 	let fence: string | null = null;
 	let math = false;
 	let comment = false;
 	let prevBlank = true;
 	let prevCode = false;
 	let inList = false;
-	for (let i = fmEnd + 1; i <= line; i++) {
+	for (let i = safeFmEnd + 1; i <= line; i++) {
 		const l = getLine(i);
 		const blank = l.trim() === '';
 		// Indented code: 4 spaces or a tab after a blank line (or after code), outside a list.
@@ -189,7 +192,8 @@ export function inBlockContext(getLine: (i: number) => string, line: number, fmE
 
 /** Same as triggerOnLine, with the front matter and block checks over the whole text. For the golden vectors. */
 export function triggerAt(text: string, line: number, ch: number): Trigger | null {
-	const lines = text.split('\n');
+	if (!Number.isFinite(line) || line < 0 || !Number.isFinite(ch) || ch < 0) return null;
+	const lines = text.replace(/\r\n?/gu, '\n').split('\n');
 	const t = triggerOnLine((lines[line] ?? '').slice(0, ch));
 	if (!t) return null;
 	const fm = frontmatterEnd((i) => lines[i]);
@@ -230,10 +234,13 @@ export class PairIndex {
 
 	/** Sets the tags of a note (with or without "#", any case). It replaces the old tags of that note. */
 	set(path: string, tags: readonly string[] | null | undefined): void {
+		if (!path) return;
 		this.remove(path);
 		const seen = new Map<string, string>();
 		for (const raw of tags ?? []) {
-			const display = raw.startsWith('#') ? raw.slice(1) : raw;
+			if (typeof raw !== 'string') continue;
+			const trimmed = raw.trim();
+			const display = trimmed.startsWith('#') ? trimmed.slice(1) : trimmed;
 			if (!display) continue;
 			const key = display.toLowerCase();
 			if (!seen.has(key)) seen.set(key, display);
@@ -254,16 +261,17 @@ export class PairIndex {
 
 	/** Moves a note to a new path. A folder rename calls this with the folder paths: each note under it moves. */
 	rename(oldPath: string, newPath: string): void {
-		if (oldPath === newPath) return;
+		if (!oldPath || !newPath || oldPath === newPath) return;
 		const tags = this.notes.get(oldPath);
 		if (tags) {
 			this.remove(oldPath);
 			this.set(newPath, tags);
 			return;
 		}
-		const prefix = oldPath + '/';
+		const prefix = oldPath.endsWith('/') ? oldPath : oldPath + '/';
+		const targetPrefix = newPath.endsWith('/') ? newPath : newPath + '/';
 		const moved = [...this.notes.keys()].filter((p) => p.startsWith(prefix));
-		for (const p of moved) this.rename(p, newPath + '/' + p.slice(prefix.length));
+		for (const p of moved) this.rename(p, targetPrefix + p.slice(prefix.length));
 	}
 
 	private apply(path: string, displays: string[], sign: 1 | -1): void {
@@ -337,7 +345,8 @@ export class PairIndex {
 
 	/** The tags that occur with the anchor, best first. Rule 4 of the spec gives the order. */
 	rank(anchorTag: string, opts: RankOptions = {}): Pairing[] {
-		const anchor = tagKey(anchorTag);
+		const anchor = tagKey(anchorTag.trim());
+		if (!anchor) return [];
 		const skip = new Set<string>([anchor, ...ancestors(anchor)]);
 		for (const e of opts.exclude ?? []) skip.add(tagKey(e));
 		const linkedCount = new Map<string, number>();
@@ -348,8 +357,8 @@ export class PairIndex {
 			rows.push({ tag: k, count, linked: linkedCount.get(k) ?? 0, total: this.totals.get(k) ?? 0 });
 		}
 		rows.sort((a, b) => b.count - a.count || b.linked - a.linked || b.total - a.total || (a.tag < b.tag ? -1 : a.tag > b.tag ? 1 : 0));
-		const limit = opts.limit ?? 20;
-		return rows.slice(0, Math.max(0, limit)).map((r) => ({ tag: r.tag, display: this.display(r.tag), count: r.count }));
+		const limit = typeof opts.limit === 'number' && Number.isFinite(opts.limit) ? Math.max(0, Math.floor(opts.limit)) : 20;
+		return rows.slice(0, limit).map((r) => ({ tag: r.tag, display: this.display(r.tag), count: r.count }));
 	}
 }
 

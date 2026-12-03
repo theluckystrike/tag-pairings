@@ -14,9 +14,23 @@ describe('TagPairingsPlugin', () => {
 
 	it('repairs bad saved settings', () => {
 		expect(normalizeSettings({ showCounts: 'yes' as never, folderScope: 1 as never, limit: 'many' as never })).toEqual(DEFAULT_SETTINGS);
+		expect(normalizeSettings({ limit: Number.NaN })).toEqual(DEFAULT_SETTINGS);
+		expect(normalizeSettings({ limit: Number.POSITIVE_INFINITY })).toEqual(DEFAULT_SETTINGS);
 		expect(normalizeSettings(null)).toEqual(DEFAULT_SETTINGS);
 		expect(normalizeSettings({ limit: 500 }).limit).toBe(50);
 		expect(normalizeSettings({ limit: 1 }).limit).toBe(5);
+	});
+
+	it('clears state on unload', async () => {
+		const app = App.createConfigured__({ files: {} });
+		const plugin = new TagPairingsPlugin(app as never, manifest as never);
+		await plugin.onload();
+		expect(plugin.pro).not.toBeNull();
+		expect(plugin.suggest).not.toBeNull();
+		plugin.onunload();
+		expect(plugin.pro).toBeNull();
+		expect(plugin.index).toBeNull();
+		expect(plugin.suggest).toBeNull();
 	});
 
 	it('keeps the Pro options off without Pro', () => {

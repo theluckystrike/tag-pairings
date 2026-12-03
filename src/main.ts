@@ -21,11 +21,14 @@ export default class TagPairingsPlugin extends Plugin {
 	buildMs = 0;
 	suggest: PairSuggest | null = null;
 	private settingTab: TagPairingsSettingTab | null = null;
+	private unloaded = false;
 
 	async onload(): Promise<void> {
+		this.unloaded = false;
 		// First: "What's new" reads its state before the settings load (packages/hello). It does not wait.
 		setupHello(this, WHATS_NEW);
 		await this.loadSettings();
+		if (this.unloaded) return;
 		// No request here: a request needs a GitHub sign in first (Settings, Pro, Sign in with GitHub).
 		const pro = createGitHubSponsors(this.app, this.manifest.id, SPONSORS, this);
 		pro.init();
@@ -48,6 +51,7 @@ export default class TagPairingsPlugin extends Plugin {
 		this.registerEvent(this.app.vault.on('rename', (file, oldPath) => this.index?.rename(oldPath, file.path)));
 
 		this.app.workspace.onLayoutReady(() => {
+			if (this.unloaded) return;
 			this.rebuild();
 			void pro.refresh();
 			this.registerInterval(window.setInterval(() => void pro.refresh(), PRO_TICK_MS));
@@ -55,9 +59,12 @@ export default class TagPairingsPlugin extends Plugin {
 	}
 
 	onunload(): void {
+		this.unloaded = true;
 		this.index?.clear();
 		this.index = null;
 		this.suggest = null;
+		this.settingTab = null;
+		this.pro = null;
 		resetPro();
 	}
 

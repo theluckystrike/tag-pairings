@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PairIndex, triggerOnLine } from '../src/pairs';
+import { PairIndex, frontmatterEnd, inBlockContext, triggerAt, triggerOnLine } from '../src/pairs';
 import { GROWTH_LIMIT, growth } from './growth';
 
 /** A small seeded random generator, so the test gives the same vault each run. */
@@ -129,5 +129,24 @@ describe('PairIndex incremental updates', () => {
 			};
 		}, 20_000);
 		expect(g.ratio, g.text).toBeLessThan(GROWTH_LIMIT);
+	});
+
+	it('handles CRLF, UTF-8 BOM front matter, NaN limits, and folder trailing slashes defensively', () => {
+		const bomCrlf = '\uFEFF---\r\ntags: [book]\r\n---\r\n#book ';
+		expect(frontmatterEnd((i) => bomCrlf.replace(/\r\n?/gu, '\n').split('\n')[i])).toBe(2);
+		expect(triggerAt(bomCrlf, 1, 10)).toBeNull();
+		expect(triggerAt(bomCrlf, 3, 6)?.anchor).toBe('book');
+		expect(triggerAt(bomCrlf, -1, 0)).toBeNull();
+		expect(inBlockContext(() => '', Number.NaN, -1)).toBe(false);
+
+		const index = new PairIndex();
+		index.set('', ['a', 'b']);
+		expect(index.size).toBe(0);
+		index.set('A/x.md', ['  #book ', 'fiction', null as unknown as string]);
+		index.rename('A/', 'B/');
+		expect(index.tagsOf('B/x.md')).toEqual(['book', 'fiction']);
+		expect(index.rank('', { limit: 5 })).toEqual([]);
+		expect(index.rank('book', { limit: Number.NaN }).map((x) => x.tag)).toEqual(['fiction']);
+		expect(index.rank('book', { limit: -5 })).toEqual([]);
 	});
 });

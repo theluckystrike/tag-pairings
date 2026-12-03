@@ -107,12 +107,13 @@ export class PairSuggest extends EditorSuggest<Pairing> {
 
 	onTrigger(cursor: EditorPosition, editor: Editor, file: TFile | null): EditorSuggestTriggerInfo | null {
 		if (!file) return null;
+		const last = editor.lastLine();
+		if (cursor.line < 0 || cursor.line > last) return null;
 		const before = editor.getLine(cursor.line).slice(0, cursor.ch);
 		const t = triggerOnLine(before);
 		if (!t) return null;
 		// Front matter from the metadata cache; before the cache has the note, a closed "---" block at line 0.
 		const cached = this.app.metadataCache.getFileCache(file)?.frontmatterPosition?.end.line;
-		const last = editor.lastLine();
 		const fm = cached ?? frontmatterEnd((i) => (i <= last ? editor.getLine(i) : undefined));
 		if (inBlockContext((i) => editor.getLine(i), cursor.line, fm)) return null;
 		const index = this.index();
