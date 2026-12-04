@@ -64,7 +64,23 @@ export class TagPairingsSettingTab extends PluginSettingTab {
 
 	productSettingDefinitions(): SettingDefinitionItem[] {
 		return [
-			{ name: 'Pro catalog value', visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'tag-pairings', surface: 'settings', detail: PRO_UI.proSummary }); } },
+			{
+				name: 'Pro catalog value',
+				visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch',
+				render: (setting: Setting) => {
+					setting.settingEl.empty();
+					renderProValueCard(setting.settingEl, {
+						pluginId: 'tag-pairings',
+						surface: 'settings',
+						detail: PRO_UI.proSummary,
+						proFeatures: [
+							'Show shared-note counts next to every suggested tag',
+							'Scope tag co-occurrence counts to the current note folder and subfolders',
+							`Customize the suggestion list length from ${MIN_LIMIT} to ${MAX_LIMIT} tags (free shows ${FREE_LIMIT})`,
+						],
+					});
+				},
+			},
 			{
 				name: 'Show counts',
 				desc: 'Pro. Show the number of notes that hold both tags next to each suggested tag.',
